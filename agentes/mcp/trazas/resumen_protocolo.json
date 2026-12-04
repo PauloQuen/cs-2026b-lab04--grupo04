@@ -1,0 +1,145 @@
+{
+  "protocolo_2026_07_28": {
+    "total_mensajes": 14,
+    "c2s": 7,
+    "s2c": 7,
+    "notificaciones": [],
+    "total_bytes": 9659,
+    "tokens_aprox_sesion": 2415,
+    "tools_list_bytes": 4185,
+    "tools_list_tokens_aprox": 1046,
+    "operaciones": [
+      {
+        "id": 1,
+        "method": "server/discover",
+        "etiqueta": "server/discover",
+        "latencia_ms": 2194.11,
+        "req_bytes": 246,
+        "res_bytes": 570,
+        "is_error": false
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "etiqueta": "tools/list",
+        "latencia_ms": 6.24,
+        "req_bytes": 241,
+        "res_bytes": 4185,
+        "is_error": false
+      },
+      {
+        "id": 3,
+        "method": "resources/read",
+        "etiqueta": "resources/read:chacrasmart://valvulas/estados",
+        "latencia_ms": 3.69,
+        "req_bytes": 284,
+        "res_bytes": 688,
+        "is_error": false
+      },
+      {
+        "id": 4,
+        "method": "tools/call",
+        "etiqueta": "tools/call:humedad_parcela(PARC-99)",
+        "latencia_ms": 20.64,
+        "req_bytes": 303,
+        "res_bytes": 331,
+        "is_error": true
+      },
+      {
+        "id": 5,
+        "method": "tools/call",
+        "etiqueta": "tools/call:humedad_parcela(PARC-01)",
+        "latencia_ms": 3.75,
+        "req_bytes": 303,
+        "res_bytes": 541,
+        "is_error": false
+      },
+      {
+        "id": 6,
+        "method": "tools/call",
+        "etiqueta": "tools/call:turnos_riego",
+        "latencia_ms": 3.96,
+        "req_bytes": 322,
+        "res_bytes": 599,
+        "is_error": false
+      },
+      {
+        "id": 7,
+        "method": "tools/call",
+        "etiqueta": "tools/call:solicitar_turno",
+        "latencia_ms": 5.26,
+        "req_bytes": 427,
+        "res_bytes": 619,
+        "is_error": false
+      }
+    ]
+  },
+  "protocolo_2025_11_25_legacy": {
+    "total_mensajes": 11,
+    "c2s": 6,
+    "s2c": 5,
+    "notificaciones": [
+      "notifications/initialized"
+    ],
+    "total_bytes": 6613,
+    "tokens_aprox_sesion": 1653,
+    "tools_list_bytes": 4045,
+    "tools_list_tokens_aprox": 1011,
+    "operaciones": [
+      {
+        "id": 1,
+        "method": "initialize",
+        "etiqueta": "initialize",
+        "latencia_ms": 2053.74,
+        "req_bytes": 153,
+        "res_bytes": 479,
+        "is_error": false
+      },
+      {
+        "id": 2,
+        "method": "tools/list",
+        "etiqueta": "tools/list",
+        "latencia_ms": 5.76,
+        "req_bytes": 47,
+        "res_bytes": 4045,
+        "is_error": false
+      },
+      {
+        "id": 3,
+        "method": "resources/read",
+        "etiqueta": "resources/read:chacrasmart://valvulas/estados",
+        "latencia_ms": 2.84,
+        "req_bytes": 101,
+        "res_bytes": 548,
+        "is_error": false
+      },
+      {
+        "id": 4,
+        "method": "tools/call",
+        "etiqueta": "tools/call:humedad_parcela(PARC-01)",
+        "latencia_ms": 2.1,
+        "req_bytes": 120,
+        "res_bytes": 434,
+        "is_error": false
+      },
+      {
+        "id": 5,
+        "method": "tools/call",
+        "etiqueta": "tools/call:turnos_riego",
+        "latencia_ms": 2.51,
+        "req_bytes": 139,
+        "res_bytes": 492,
+        "is_error": false
+      }
+    ]
+  },
+  "optimizacion_catalogo": {
+    "v1_verboso_bytes": 6329,
+    "v1_verboso_tokens": 1582,
+    "v2_optimizado_bytes": 4492,
+    "v2_optimizado_tokens": 1123,
+    "ahorro_bytes": 1837,
+    "ahorro_tokens": 459,
+    "ahorro_pct": 29.0
+  }
+}

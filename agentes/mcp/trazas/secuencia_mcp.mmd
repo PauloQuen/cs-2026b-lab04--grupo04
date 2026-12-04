@@ -1,0 +1,31 @@
+sequenceDiagram
+    title Flujo JSON-RPC MCP (Protocolo 2026-07-28) — ChacraSmart Majes
+    participant A as Agente Lab 10
+    participant C as Cliente MCP (Adapter + Espía)
+    participant S as Servidor chacrasmart_mcp
+    C->>S: server/discover (protocolVersion=2026-07-28)
+    S-->>C: capabilities + instructions (2194.11 ms)
+    C->>S: tools/list
+    S-->>C: 4 tools + ToolAnnotations (4185 B, 6.24 ms)
+    C-->>A: Catálogo descubierto + write_tools={solicitar_turno}
+    A->>C: leer_recurso(chacrasmart://valvulas/estados)
+    C->>S: resources/read (chacrasmart://valvulas/estados)
+    S-->>C: text/markdown estados válvula (3.69 ms)
+    C-->>A: Observación recurso
+    A->>C: tools/call:humedad_parcela(PARC-99)
+    C->>S: tools/call:humedad_parcela(PARC-99)
+    S--xC: isError=true Parcela desconocida (20.64 ms)
+    C-->>A: ERROR útil -> Autocorrecion PARC-99 a PARC-01
+    A->>C: tools/call:humedad_parcela(PARC-01)
+    C->>S: tools/call:humedad_parcela(PARC-01)
+    S-->>C: structuredContent OK (3.75 ms)
+    C-->>A: Observación estructurada
+    A->>C: tools/call:turnos_riego
+    C->>S: tools/call:turnos_riego
+    S-->>C: structuredContent OK (3.96 ms)
+    C-->>A: Observación estructurada
+    Note over A,C: Human-in-the-Loop (readOnlyHint=false -> APROBADA)
+    A->>C: tools/call:solicitar_turno (PARC-01, AGR-01, 37 min)
+    C->>S: tools/call:solicitar_turno
+    S-->>C: structuredContent TURNO-01.md (5.26 ms)
+    C-->>A: Borrador creado correctamente
