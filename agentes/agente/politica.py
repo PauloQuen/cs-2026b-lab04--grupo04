@@ -51,6 +51,7 @@ class Politica:
         r"^git (status|diff)\b",
     )
     rutas_protegidas: Tuple[str, ...] = ("tests/", "agentes/pruebas_agente/")
+    requieren_aprobacion: Set[str] = field(default_factory=lambda: {"editar_archivo"})
     max_pasos: int = 15
     aprobar_edicion: Optional[Callable[[Dict[str, Any]], bool]] = None
 
@@ -67,8 +68,9 @@ class Politica:
             ruta = str(args.get("ruta", "")).replace("\\", "/").lstrip("./")
             if ruta.startswith(self.rutas_protegidas):
                 return Decision(False, f"Ruta protegida (no modificable por el agente): {ruta}")
-            if self.aprobar_edicion and not self.aprobar_edicion(args):
-                return Decision(False, "El revisor humano rechazó la edición")
+        if accion in self.requieren_aprobacion:
+            if self.aprobar_edicion and not self.aprobar_edicion({"accion": accion, **args}):
+                return Decision(False, f"El revisor humano rechazó la acción de escritura: {accion}")
         if accion == "anotar":
             pass
         return Decision(True)
