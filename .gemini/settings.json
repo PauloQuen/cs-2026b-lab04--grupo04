@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "chacrasmart": {
+      "command": "python",
+      "args": [
+        "-m",
+        "agentes.mcp.servidor_mcp.chacrasmart_mcp"
+      ]
+    }
+  }
+}

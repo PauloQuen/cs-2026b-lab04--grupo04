@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "chacrasmart": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "agentes.mcp.servidor_mcp.chacrasmart_mcp"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      }
+    }
+  }
+}
