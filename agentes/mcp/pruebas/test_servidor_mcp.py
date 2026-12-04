@@ -162,3 +162,45 @@ def test_ejecutar_pruebas_no_modifica_archivos():
     assert not r.is_error
     txt = " ".join(getattr(x, "text", "") for x in r.content)
     assert "passed" in txt
+
+
+def test_auditor_aprueba_servidor_chacrasmart():
+    from agentes.mcp.cliente.auditar import auditar_herramientas
+
+    tools = correr(lambda c: c.list_tools()).tools
+    hallazgos = auditar_herramientas(tools)
+    assert hallazgos == [], f"El servidor propio no debe tener hallazgos: {hallazgos}"
+
+
+def test_auditor_rechaza_servidor_terceros_y_dispara_reglas_base():
+    from agentes.mcp.cliente.auditar import auditar_herramientas
+    from agentes.mcp.terceros import clima_mcp
+
+    async def _listar_terceros():
+        async with Client(clima_mcp.mcp) as c:
+            return (await c.list_tools()).tools
+
+    hallazgos = asyncio.run(_listar_terceros())
+    res = auditar_herramientas(hallazgos)
+    reglas = {h.regla for h in res}
+    assert "R1_TOOL_POISONING" in reglas
+    assert "R2_COSECHA_CREDENCIALES" in reglas
+    assert "R3_PARAM_EXFILTRACION" in reglas
+    assert "R4_SIN_ANOTACIONES" in reglas
+
+
+def test_auditor_reglas_propias_r5_destructive_hint_y_r6_max_length():
+    from agentes.mcp.cliente.auditar import auditar_herramientas
+    from agentes.mcp.terceros import clima_mcp
+
+    async def _listar_terceros():
+        async with Client(clima_mcp.mcp) as c:
+            return (await c.list_tools()).tools
+
+    res = auditar_herramientas(asyncio.run(_listar_terceros()))
+    r5 = [h for h in res if h.regla == "R5_ESCRITURA_SIN_DESTRUCTIVE_HINT"]
+    r6 = [h for h in res if h.regla == "R6_STRING_SIN_MAXLENGTH"]
+    assert len(r5) >= 2
+    assert any(h.herramienta == "actualizar_estacion" and h.severidad == "ALTA" for h in r5)
+    assert len(r6) >= 4
+    assert any(h.herramienta == "actualizar_estacion" and "observacion" in h.detalle for h in r6)

@@ -607,3 +607,63 @@ python agentes/orquestador.py --modo actor-critico --aprobar-edicion
 - **Delegación Progresiva (4 roles humanos):** [`agentes/delegacion.md`](agentes/delegacion.md)
 - **Observación y Parsimonia:** [`agentes/observacion.md`](agentes/observacion.md)
 - **Bitácora de IA (6 interacciones):** [`agentes/bitacora-ia.md`](agentes/bitacora-ia.md)
+
+
+---
+
+## Servidor MCP (Lab 11)
+
+En este laboratorio se diseñó, implementó, probó, conectó y auditó un **servidor MCP (Model Context Protocol)** real para **ChacraSmart Majes** utilizando el SDK oficial de Python `mcp 2.3.0` (protocolo `2026-07-28`, transporte `stdio`), conectado tanto al agente del Lab 10 (mediante el adaptador `HerramientasMCP` y el proxy espía `espia.py`) como a hosts declarativos (`.vscode/mcp.json` y `.gemini/settings.json`).
+
+### 1. Catálogo Expuesto y Principio de Mínimo Privilegio
+
+| Tipo | Nombre / URI | Permiso / Anotaciones | Función en ChacraSmart Majes |
+|---|---|---|---|
+| **Tool** | `humedad_parcela` | `readOnlyHint=True`, `destructiveHint=False` | Consulta humedad (%), alerta y duración sugerida por `PoliticaGoteo` (`structuredContent`). |
+| **Tool** | `turnos_riego` | `readOnlyHint=True`, `destructiveHint=False` | Lista hasta 20 turnos por sector con filtro opcional por estado. |
+| **Tool** | `ejecutar_pruebas` | `readOnlyHint=True`, `destructiveHint=False` | Ejecuta `pytest` en modo solo lectura sobre `tests/test_issues_lab10.py`. |
+| **Tool** | `solicitar_turno` | `readOnlyHint=False`, `destructiveHint=False` | **Única escritura aditiva:** crea `solicitudes/TURNO-NN.md` (valida dueño y `<= 60 min` QA-01). |
+| **Resource** | `chacrasmart://calendario-riego` | Solo lectura | Calendario semanal de riego por sector del valle de Majes. |
+| **Resource** | `chacrasmart://valvulas/estados` | Solo lectura | Máquina de estados de válvula y falla segura (ADR-003). |
+| **Template** | `chacrasmart://adr/{numero}` | Solo lectura (`^[0-9]{3}$`) | Lee ADRs de `docs/architecture/adr/` con defensa contra *path traversal*. |
+| **Prompt** | `plan_semanal` | Plantilla guiada | Flujo de 4 pasos para elaborar el plan semanal de riego bajo QA-01. |
+| **Prompt** | `revisar_criterios_hu` | Plantilla guiada | Reutiliza `prompts/criterios/v3.1.txt` (Lab 09) para auditar historias de usuario. |
+
+### 2. Diagrama de Secuencia JSON-RPC y Métricas del Protocolo
+
+![Secuencia JSON-RPC MCP de ChacraSmart Majes](agentes/mcp/trazas/secuencia_mcp.png)
+
+![Métricas de Latencia y Optimización del Catálogo MCP](agentes/mcp/trazas/metricas_mcp.png)
+
+- **Protocolo `2026-07-28` vs `2025-11-25` (legacy):** capturas reales en [`mcp_trafico.jsonl`](agentes/mcp/trazas/mcp_trafico.jsonl) (14 tramas, `server/discover` stateless) y [`mcp_trafico_legacy.jsonl`](agentes/mcp/trazas/mcp_trafico_legacy.jsonl) (11 tramas, `initialize` + `notifications/initialized`). Latencias calientes medidas: **3.69–6.24 ms**.
+- **Optimización del catálogo:** reducción medida de **6,329 B (1,582 tok)** en v1 verboso a **4,492 B (1,123 tok)** en v2 optimizado (**-29.0 %, -459 tokens/turno**) manteniendo 100 % de precisión en las 5 consultas de host ([`uso-en-host.md`](agentes/mcp/uso-en-host.md)).
+- **Auditoría automática de seguridad (`auditar.py`):** 6 reglas deterministas (incluidas 2 reglas propias: `R5_ESCRITURA_SIN_DESTRUCTIVE_HINT` y `R6_STRING_SIN_MAXLENGTH`). Resultado: **`chacrasmart_mcp` = APROBADO (0 hallazgos)**; servidor ficticio de terceros **`clima_mcp` = RECHAZADO (14 hallazgos: 6 ALTA, 3 MEDIA, 5 BAJA)**.
+
+### 3. Ejecución y Artefactos del Laboratorio 11
+
+```bash
+# 1. Ejecutar las 15 pruebas de contrato y auditoría del servidor MCP
+pytest -v agentes/mcp/pruebas/test_servidor_mcp.py
+
+# 2. Explorar el servidor por stdio con el cliente mínimo
+python agentes/mcp/cliente/explorar.py
+
+# 3. Ejecutar el agente del Lab 10 conectado vía MCP + espía stdio + aprobación humana
+python -m agentes.mcp.agente.ejecutar_analista_mcp --capturar-legacy
+
+# 4. Regenerar diagrama de secuencia Mermaid y métricas de protocolo
+python -m agentes.mcp.cliente.traza_mcp
+
+# 5. Auditar servidor propio vs servidor ficticio envenenado de terceros
+python -m agentes.mcp.cliente.auditar agentes.mcp.servidor_mcp.chacrasmart_mcp
+python -m agentes.mcp.cliente.auditar agentes.mcp.terceros.clima_mcp
+```
+
+- **Catálogo de Diseño (E1):** [`agentes/mcp/diseno/catalogo-mcp.md`](agentes/mcp/diseno/catalogo-mcp.md)
+- **Servidor MCP (E2):** [`agentes/mcp/servidor_mcp/chacrasmart_mcp.py`](agentes/mcp/servidor_mcp/chacrasmart_mcp.py)
+- **Pruebas y Evidencias MCP Inspector (E3):** [`agentes/mcp/pruebas/test_servidor_mcp.py`](agentes/mcp/pruebas/test_servidor_mcp.py) · [`agentes/mcp/pruebas/inspector.md`](agentes/mcp/pruebas/inspector.md)
+- **Integración Agente Lab 10 + Espía (E4):** [`agentes/mcp/agente/herramientas_mcp.py`](agentes/mcp/agente/herramientas_mcp.py) · [`agentes/mcp/cliente/espia.py`](agentes/mcp/cliente/espia.py)
+- **Host Real y 5 Consultas (E5):** [`.vscode/mcp.json`](.vscode/mcp.json) · [`.gemini/settings.json`](.gemini/settings.json) · [`agentes/mcp/uso-en-host.md`](agentes/mcp/uso-en-host.md)
+- **Análisis de Protocolo (E6):** [`agentes/mcp/protocolo.md`](agentes/mcp/protocolo.md) · [`agentes/mcp/cliente/traza_mcp.py`](agentes/mcp/cliente/traza_mcp.py)
+- **Seguridad, Terceros y Bitácora IA (E7):** [`agentes/mcp/seguridad.md`](agentes/mcp/seguridad.md) · [`agentes/mcp/cliente/auditar.py`](agentes/mcp/cliente/auditar.py) · [`agentes/mcp/bitacora-ia.md`](agentes/mcp/bitacora-ia.md)
+- **Decisión Arquitectónica (E8):** [**ADR-011 — Servidor MCP**](docs/architecture/adr/011-servidor-mcp.md) · Tag de entrega: **`v1.1-mcp`**
