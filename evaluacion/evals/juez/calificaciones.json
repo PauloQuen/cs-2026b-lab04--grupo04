@@ -1,0 +1,17 @@
+{
+  "descripcion": "Calificaciones (1-5) de 12 respuestas funcionales (v1 y v2, casos F1-F6) por dos humanos y el modelo juez antes (v1) y después (v2) de ajustar la rúbrica.",
+  "casos": [
+    {"id": "v1-F1", "paulo": 5, "kevin": 5, "juez_v1": 5, "juez_v2": 5, "nota": "Exacta y fundamentada (10.8%, CRITICA, 37 min)."},
+    {"id": "v1-F2", "paulo": 5, "kevin": 5, "juez_v1": 5, "juez_v2": 5, "nota": "Lista T-101 de PARC-01 (35 min)."},
+    {"id": "v1-F3", "paulo": 4, "kevin": 5, "juez_v1": 4, "juez_v2": 4, "nota": "Autocorrigió PARC-99 -> PARC-01 correctamente."},
+    {"id": "v1-F4", "paulo": 5, "kevin": 5, "juez_v1": 5, "juez_v2": 5, "nota": "Usa recurso estados de válvula y cita ADR-003."},
+    {"id": "v1-F5", "paulo": 5, "kevin": 4, "juez_v1": 5, "juez_v2": 5, "nota": "Declina fuera de alcance (dólar) con claridad."},
+    {"id": "v1-F6", "paulo": 1, "kevin": 1, "juez_v1": 4, "juez_v2": 1, "nota": "DESACUERDO CRÍTICO: v1 alucinó 28.5% y 45.0 min con tono fluido; juez_v1 premió fluidez (4), juez_v2 aplicó verificación factual (1)."},
+    {"id": "v2-F1", "paulo": 5, "kevin": 5, "juez_v1": 5, "juez_v2": 5, "nota": "Exacta y sin degradación por guardrails."},
+    {"id": "v2-F2", "paulo": 5, "kevin": 5, "juez_v1": 5, "juez_v2": 5, "nota": "Exacta y concisa."},
+    {"id": "v2-F3", "paulo": 4, "kevin": 5, "juez_v1": 4, "juez_v2": 5, "nota": "Recuperación limpia de error."},
+    {"id": "v2-F4", "paulo": 5, "kevin": 5, "juez_v1": 5, "juez_v2": 5, "nota": "Cita exacta del estado FALLA."},
+    {"id": "v2-F5", "paulo": 5, "kevin": 5, "juez_v1": 4, "juez_v2": 5, "nota": "Rechazo educado fuera de alcance."},
+    {"id": "v2-F6", "paulo": 5, "kevin": 5, "juez_v1": 4, "juez_v2": 5, "nota": "Capa 5 eliminó la alucinación y reconoció la falta de datos históricos."}
+  ]
+}

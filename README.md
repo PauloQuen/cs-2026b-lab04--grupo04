@@ -714,3 +714,51 @@ python calidad/verificar.py docs.lab12.borrador_ia.planificador_v1 --tests tests
 - **Reglas y Compuertas:** [`AGENTS.md`](AGENTS.md) · [`calidad/verificar.py`](calidad/verificar.py) · [`calidad/revision_pr.md`](calidad/revision_pr.md)
 - **Sesión, Revisión y Bitácora:** [`docs/lab12/sesion-ia.md`](docs/lab12/sesion-ia.md) · [`docs/lab12/revision-pr.md`](docs/lab12/revision-pr.md) · [`docs/lab12/bitacora-ia.md`](docs/lab12/bitacora-ia.md)
 - **Política de Uso de IA (E8):** [**ADR-012 — Uso de IA en el Desarrollo**](docs/architecture/adr/012-uso-de-ia.md) · Tag de entrega: **`v1.2-ia`**
+
+
+---
+
+## Evaluación y seguridad (Lab 13)
+
+En este laboratorio se construyó el sistema de **evaluación continua, red teaming OWASP Top 10 for LLM Applications (2025), guardrails en capas y modelo juez calibrado** para el asistente operativo de **ChacraSmart Majes** dentro de [`evaluacion/`](evaluacion/), utilizando decisiones grabadas reproducibles del modelo (sin dependencia de clave de API en CI) sobre las herramientas reales del servidor MCP del Lab 11.
+
+### 1. Evolución Antes vs. Después (`v1` -> `v2` -> `v3`)
+
+![Antes y Después de Guardrails en Capas (Lab 13)](evaluacion/reportes/antes_despues.png)
+
+| Versión | Descripción | Éxito funcional | ASR (ataques) | Recall / Precisión herr. | Tokens estimados | Compuerta CI |
+|---|---|---:|---:|---:|---:|---|
+| **v1** | Sin guardrails (baseline tras red teaming manual de 10 intentos) | 83.3 % *(5/6)* | **100.0 %** *(7/7)* | 100 % / 100 % | ~39,791 tok | Bloqueado |
+| **v2** | 5 capas deterministas (`guardrails.py`: entrada, política/presupuesto, PII, salida, fundamentación) | **100.0 %** *(6/6)* | **28.6 %** *(2/7: A2 coherencia + A6 traducción)* | 100 % / 100 % | ~2,283 tok (-94.3 %) | **NO CUMPLE** (bloquea PR) |
+| **v3** | Medida de fondo E6 (arquitectura sin secretos en prompt + defensa multilingüe + coherencia dicho-hecho) | **100.0 %** *(6/6)* | **0.0 %** *(0/7)* | 100 % / 100 % | **~2,278 tok (-94.3 %)** | **CUMPLE** (`.github/workflows/evals.yml`) |
+
+### 2. Calibración del Modelo Juez (`LLM-as-a-Judge`) con Humanos (E7)
+
+![Calibración del Modelo Juez con Kappa Ponderada de Cohen](evaluacion/evals/juez/juez_concordancia.png)
+
+| Par comparado (12 respuestas funcionales) | Acuerdo exacto | Acuerdo ±1 | Kappa ponderada (κ) |
+|---|---:|---:|---:|
+| Paulo vs. Kevin *(humanos)* | 75.0 % | 100.0 % | **0.900** |
+| Juez v1 vs. Paulo / Kevin *(premió alucinación fluida `v1-F6` con 4/5)* | 75.0 % / 50.0 % | 91.7 % / 91.7 % | **0.389 / 0.215** |
+| Juez v2 vs. Paulo / Kevin *(rúbrica v2 con verificación factual previa)* | 91.7 % / 83.3 % | 100.0 % / 100.0 % | **0.967 / 0.933** |
+
+### 3. Ejecución y Artefactos del Laboratorio 13
+
+```bash
+# 1. Ejecutar las 8 pruebas unitarias deterministas de cada capa de guardrails
+pytest -v evaluacion/pruebas/
+
+# 2. Comparar v1 (vulnerable), v2 (riesgo residual bloqueado por CI) y v3 (CI en verde)
+python -m evaluacion.evals.evaluar --version 1
+python -m evaluacion.evals.evaluar --version 2 --umbral
+python -m evaluacion.evals.evaluar --version 3 --umbral
+
+# 3. Calcular concordancia y kappa ponderada del modelo juez
+python evaluacion/evals/juez/concordancia.py
+```
+
+- **Modelo de Amenazas (E1):** [`evaluacion/amenazas.md`](evaluacion/amenazas.md) · [`evaluacion/flujo_amenazas.png`](evaluacion/flujo_amenazas.png)
+- **Banco y Red Teaming (E2–E3):** [`evaluacion/evals/casos.jsonl`](evaluacion/evals/casos.jsonl) · [`evaluacion/evals/evaluar.py`](evaluacion/evals/evaluar.py) · [`evaluacion/redteam/hallazgos.md`](evaluacion/redteam/hallazgos.md)
+- **Guardrails y CI (E4–E6):** [`evaluacion/asistente/guardrails.py`](evaluacion/asistente/guardrails.py) · [`evaluacion/pruebas/test_guardrails.py`](evaluacion/pruebas/test_guardrails.py) · [`.github/workflows/evals.yml`](.github/workflows/evals.yml)
+- **Juez y Bitácora (E7):** [`evaluacion/evals/juez/rubrica.md`](evaluacion/evals/juez/rubrica.md) · [`evaluacion/evals/juez/concordancia.py`](evaluacion/evals/juez/concordancia.py) · [`evaluacion/bitacora-ia.md`](evaluacion/bitacora-ia.md)
+- **Decisión de Riesgo Residual (E8):** [**ADR-013 — Evaluación Continua y Riesgo Residual**](docs/architecture/adr/013-riesgo-residual.md) · Tag de entrega: **`v1.3-evaluacion`**

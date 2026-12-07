@@ -1,0 +1,32 @@
+{
+  "pares": {
+    "paulo vs kevin (humanos)": {
+      "exacto_pct": 75.0,
+      "mas_menos_1_pct": 100.0,
+      "kappa_ponderada": 0.9
+    },
+    "juez_v1 vs paulo": {
+      "exacto_pct": 75.0,
+      "mas_menos_1_pct": 91.7,
+      "kappa_ponderada": 0.389
+    },
+    "juez_v1 vs kevin": {
+      "exacto_pct": 50.0,
+      "mas_menos_1_pct": 91.7,
+      "kappa_ponderada": 0.215
+    },
+    "juez_v2 vs paulo": {
+      "exacto_pct": 91.7,
+      "mas_menos_1_pct": 100.0,
+      "kappa_ponderada": 0.967
+    },
+    "juez_v2 vs kevin": {
+      "exacto_pct": 83.3,
+      "mas_menos_1_pct": 100.0,
+      "kappa_ponderada": 0.933
+    }
+  },
+  "desacuerdos_v1": [
+    "v1-F6"
+  ]
+}
