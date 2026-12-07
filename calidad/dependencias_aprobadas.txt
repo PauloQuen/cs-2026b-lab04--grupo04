@@ -1,0 +1,25 @@
+# Lista blanca de módulos aprobados para código de producción de ChacraSmart Majes (Lab 12)
+# Cualquier import fuera de esta lista (ej. paquetes inventados o subprocess) falla la compuerta 1.
+
+# Biblioteca estándar permitida
+__future__
+collections
+csv
+dataclasses
+datetime
+enum
+functools
+io
+json
+math
+pathlib
+re
+typing
+
+# Paquetes internos del proyecto
+src
+
+# Dependencias externas aprobadas en requirements.txt (solo si el módulo las necesita)
+jsonschema
+mcp
+pydantic
