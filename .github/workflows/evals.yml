@@ -1,0 +1,33 @@
+name: Evaluación y Seguridad LLM (Lab 13)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  evals-y-seguridad:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del Repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Pruebas Unitarias Deterministas de Guardrails
+        run: |
+          pytest -v evaluacion/pruebas/
+
+      - name: Compuerta de Evaluación y Seguridad (éxito >= 100% y ASR <= 0%)
+        run: |
+          python -m evaluacion.evals.evaluar --version 3 --umbral
