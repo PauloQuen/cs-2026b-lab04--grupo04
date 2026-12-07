@@ -1,0 +1,47 @@
+{
+  "modulo": "src.valvulas_riego.planificador_turnos",
+  "aprobadas": 8,
+  "total": 8,
+  "compuertas": [
+    {
+      "nombre": "Dependencias aprobadas",
+      "pasa": true,
+      "detalle": "8 importación(es) aprobada(s)"
+    },
+    {
+      "nombre": "Pruebas (TDD)",
+      "pasa": true,
+      "detalle": "13 pasan, 0 fallan"
+    },
+    {
+      "nombre": "Cobertura (líneas+ramas)",
+      "pasa": true,
+      "detalle": "96.9 % (mínimo 85 %)"
+    },
+    {
+      "nombre": "Ruff (estilo y errores)",
+      "pasa": true,
+      "detalle": "0 hallazgo(s)"
+    },
+    {
+      "nombre": "Bandit (seguridad)",
+      "pasa": true,
+      "detalle": "sin hallazgos"
+    },
+    {
+      "nombre": "Radon (complejidad)",
+      "pasa": true,
+      "detalle": "máximo B (CC=6, límite <= 10)"
+    },
+    {
+      "nombre": "Secretos en el código",
+      "pasa": true,
+      "detalle": "0 posible(s) secreto(s)"
+    },
+    {
+      "nombre": "Arquitectura (import-linter)",
+      "pasa": true,
+      "detalle": "FF-01 y FF-02 KEPT (2 kept, 0 broken)"
+    }
+  ]
+}

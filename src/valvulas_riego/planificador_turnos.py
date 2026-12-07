@@ -1,6 +1,8 @@
 """Planificador semanal de turnos de riego sin superposición entre usuarios (HU-12, Lab 12)."""
 from __future__ import annotations
 
+import csv
+import io
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
@@ -12,6 +14,7 @@ from src.valvulas_riego.politicas import PoliticaGoteo
 VENTANA_INICIO_MIN = 5 * 60   # 05:00
 VENTANA_FIN_MIN = 19 * 60     # 19:00
 TOPE_QA01_MIN = 60
+PREFIJOS_FORMULA_CSV = ("=", "+", "-", "@")
 
 
 @dataclass(frozen=True)
@@ -113,3 +116,31 @@ def proponer_turnos_semanales(
             )
         )
     return propuestos
+
+
+def _celda_segura(texto: str) -> str:
+    """Protege contra inyección de fórmulas en Excel/Calc (OWASP CSV Injection)."""
+    return "'" + texto if texto.startswith(PREFIJOS_FORMULA_CSV) else texto
+
+
+def exportar_plan_semanal_csv(turnos: Sequence[TurnoPropuesto]) -> str:
+    """Exporta los turnos propuestos a CSV UTF-8 con BOM y delimitador ';' seguro."""
+    salida = io.StringIO()
+    escritor = csv.writer(salida, delimiter=";", lineterminator="\n")
+    escritor.writerow([
+        "sector", "fecha", "inicio", "fin", "parcela_id",
+        "agricultor_id", "agricultor_nombre", "duracion_min", "reprogramado",
+    ])
+    for t in turnos:
+        escritor.writerow([
+            _celda_segura(t.sector),
+            t.fecha.isoformat(),
+            t.inicio,
+            t.fin,
+            _celda_segura(t.parcela_id),
+            _celda_segura(t.agricultor_id),
+            _celda_segura(t.agricultor_nombre),
+            str(t.duracion_min),
+            "SI" if t.reprogramado else "NO",
+        ])
+    return "\ufeff" + salida.getvalue()

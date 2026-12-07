@@ -28,7 +28,7 @@ def _solicitud(mod, **overrides):
         "agricultor_nombre": "María Quispe",
         "fecha": date(2026, 11, 24),
         "hora_preferida": "06:00",
-        "humedad_pct": 12.0,
+        "humedad_pct": 10.5,
         "duracion_base_min": 30,
     }
     base.update(overrides)
@@ -39,15 +39,16 @@ def test_propuesta_ordena_por_urgencia_hidrica_y_usa_politica_goteo():
     mod = _cargar_modulo()
     sols = [
         _solicitud(mod, parcela_id="PARC-02", propietario_id="AGR-02", solicitante_id="AGR-02",
-                   agricultor_nombre="Carlos Ramos", humedad_pct=42.0),
+                   agricultor_nombre="Carlos Ramos", humedad_pct=38.0),
         _solicitud(mod, parcela_id="PARC-01", propietario_id="AGR-01", solicitante_id="AGR-01",
-                   agricultor_nombre="María Quispe", humedad_pct=12.0),
+                   agricultor_nombre="María Quispe", humedad_pct=10.5),
     ]
     plan = mod.proponer_turnos_semanales(sols, [], date(2026, 11, 23), date(2026, 11, 29))
     assert [t.parcela_id for t in plan] == ["PARC-01", "PARC-02"]
-    assert plan[0].duracion_min == 37  # PoliticaGoteo: 30 * 1.25 = 37 min cuando humedad < 20%
+    assert plan[0].duracion_min == 37  # PoliticaGoteo: 30 * 1.25 = 37 min cuando humedad < 12%
     assert plan[0].inicio == "06:00" and plan[0].fin == "06:37"
     assert plan[1].inicio == "06:37" and plan[1].reprogramado is True
+    assert plan[1].duracion_min == 22  # PoliticaGoteo: 30 * 0.75 = 22 min cuando humedad > 25%
 
 
 def test_evita_turnos_superpuestos_con_turnos_existentes_de_otro_usuario():
@@ -62,7 +63,7 @@ def test_evita_turnos_superpuestos_con_turnos_existentes_de_otro_usuario():
     ]
     sol = _solicitud(
         mod, parcela_id="PARC-02", propietario_id="AGR-02", solicitante_id="AGR-02",
-        agricultor_nombre="Carlos Ramos", hora_preferida="06:15", humedad_pct=35.0,
+        agricultor_nombre="Carlos Ramos", hora_preferida="06:15", humedad_pct=20.0,
     )
     plan = mod.proponer_turnos_semanales([sol], existentes, date(2026, 11, 23), date(2026, 11, 29))
     assert len(plan) == 1

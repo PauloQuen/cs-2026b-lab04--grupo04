@@ -24,6 +24,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Ejecutar Compuertas sobre Módulo Actual
+      - name: Ejecutar Compuertas sobre HU-12 (Planificador de Turnos)
         run: |
-          python calidad/verificar.py src.valvulas_riego.operaciones_campo --tests tests/test_issues_lab10.py
+          python calidad/verificar.py src.valvulas_riego.planificador_turnos --tests tests/test_hu12_turnos.py
