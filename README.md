@@ -667,3 +667,50 @@ python -m agentes.mcp.cliente.auditar agentes.mcp.terceros.clima_mcp
 - **Análisis de Protocolo (E6):** [`agentes/mcp/protocolo.md`](agentes/mcp/protocolo.md) · [`agentes/mcp/cliente/traza_mcp.py`](agentes/mcp/cliente/traza_mcp.py)
 - **Seguridad, Terceros y Bitácora IA (E7):** [`agentes/mcp/seguridad.md`](agentes/mcp/seguridad.md) · [`agentes/mcp/cliente/auditar.py`](agentes/mcp/cliente/auditar.py) · [`agentes/mcp/bitacora-ia.md`](agentes/mcp/bitacora-ia.md)
 - **Decisión Arquitectónica (E8):** [**ADR-011 — Servidor MCP**](docs/architecture/adr/011-servidor-mcp.md) · Tag de entrega: **`v1.1-mcp`**
+
+
+---
+
+## Desarrollo asistido por IA (Lab 12)
+
+En este laboratorio se aplicó **Ingeniería Asistida por IA guiada por Especificación (SDD) y TDD** con **Antigravity / GitHub Copilot (modo agente)** para implementar **HU-12 (*Proponer el turno de riego semanal sin superposición entre usuarios*)** en [`src/valvulas_riego/planificador_turnos.py`](src/valvulas_riego/planificador_turnos.py), gobernado por [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), el prompt reutilizable [`.github/prompts/implementar-tarea.prompt.md`](.github/prompts/implementar-tarea.prompt.md) y **8 compuertas de calidad automatizadas** en [`calidad/verificar.py`](calidad/verificar.py) y [`.github/workflows/calidad.yml`](.github/workflows/calidad.yml).
+
+### 1. Flujo SDD + TDD Seguido
+1. **Contexto persistente (E1):** `AGENTS.md`, `pyproject.toml`, lista blanca `calidad/dependencias_aprobadas.txt` y 8 compuertas (`Dependencias`, `Pytest`, `Cobertura ramas >= 85%`, `Ruff`, `Bandit`, `Radon <= 10`, `Secretos`, y **compuerta nueva #8: `import-linter` FF-01/FF-02**).
+2. **Especificación antes del código (E2):** [`specs/hu-12/spec.md`](specs/hu-12/spec.md) (6 escenarios Gherkin incluyendo no superposición entre usuarios y protección OWASP CSV Injection), [`plan.md`](specs/hu-12/plan.md) y [`tasks.md`](specs/hu-12/tasks.md).
+3. **TDD por tarea (E3):** `T1` pruebas en rojo (`13 failed`), `T2` planificador reutilizando `iniciar_riego_en_turno`, `registrar_lectura_humedad` y `PoliticaGoteo`, `T3` exportación CSV segura (`8/8` compuertas en verde).
+4. **Revisión cruzada IA vs. Humano (E4):** [`docs/lab12/revision-pr.md`](docs/lab12/revision-pr.md) (incluye rechazo del falso positivo `@lru_cache` propuesto por la IA sobre listas no *hashables*).
+
+### 2. Comparación de las 8 Compuertas: Prompt Vago (`v0`/`v1`) vs. Versión Final (E5)
+
+![Comparación de 8 Compuertas de Calidad HU-12](docs/lab12/compuertas_hu12.png)
+
+| Versión | Compuertas | Pruebas HU-12 | Cobertura (líneas+ramas) | Bandit / Dependencias |
+|---|---|---|---|---|
+| **v0** *(prompt vago)* | **3/8** | 0/13 pasan | 6.2 % | `agro_scheduler_ai` (*slopsquatting*) + `subprocess` (`B404`, `B602 HIGH`) |
+| **v1** *(sin paquete inventado)* | **4/8** | 2/13 pasan (11 fallan) | 92.2 % *(falla pruebas)* | `subprocess` no aprobado (`B404`, `B602 HIGH`) |
+| **Final** *(SDD + TDD)* | **8/8 (100 %)** | **13/13 pasan** | **96.9 %** | **0 hallazgos Bandit · 0 Ruff · CC=6 (B) · FF-01/FF-02 KEPT** |
+
+### 3. Mini Experimento de Productividad (E6)
+
+| Modo | Tiempo promedio | Iteraciones IA | Compuertas al 1.er intento | Defectos en revisión | Comprensión |
+|---|---:|---:|---:|---:|---|
+| **Con IA** (`T-A` Paulo, `T-B` Kevin) | **16.5 min** (-26.7 %) | 3.5 | **6.5/8** | 1.5 | 100 % (`SI`) |
+| **Sin IA** (`T-B` Paulo, `T-A` Kevin) | **22.5 min** | 0 | **8/8** | 0.0 | 100 % (`SI`) |
+
+- **Análisis completo (DORA 2025 y METR 2025):** [`docs/lab12/experimento.md`](docs/lab12/experimento.md) · Datos crudos: [`docs/lab12/experimento.csv`](docs/lab12/experimento.csv)
+
+### 4. Reproducibilidad y Artefactos del Lab 12
+
+```bash
+# Ejecutar las 8 compuertas sobre la versión final (8/8 PASA)
+python calidad/verificar.py src.valvulas_riego.planificador_turnos --tests tests/test_hu12_turnos.py
+
+# Comparar contra el borrador de prompt vago v0 (3/8) y v1 (4/8)
+python calidad/verificar.py docs.lab12.borrador_ia.planificador_v0 --tests tests/test_hu12_turnos.py
+python calidad/verificar.py docs.lab12.borrador_ia.planificador_v1 --tests tests/test_hu12_turnos.py
+```
+
+- **Reglas y Compuertas:** [`AGENTS.md`](AGENTS.md) · [`calidad/verificar.py`](calidad/verificar.py) · [`calidad/revision_pr.md`](calidad/revision_pr.md)
+- **Sesión, Revisión y Bitácora:** [`docs/lab12/sesion-ia.md`](docs/lab12/sesion-ia.md) · [`docs/lab12/revision-pr.md`](docs/lab12/revision-pr.md) · [`docs/lab12/bitacora-ia.md`](docs/lab12/bitacora-ia.md)
+- **Política de Uso de IA (E8):** [**ADR-012 — Uso de IA en el Desarrollo**](docs/architecture/adr/012-uso-de-ia.md) · Tag de entrega: **`v1.2-ia`**
