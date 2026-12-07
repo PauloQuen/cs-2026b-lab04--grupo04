@@ -1,0 +1,47 @@
+{
+  "modulo": "docs.lab12.borrador_ia.planificador_v1",
+  "aprobadas": 4,
+  "total": 8,
+  "compuertas": [
+    {
+      "nombre": "Dependencias aprobadas",
+      "pasa": false,
+      "detalle": "no aprobadas: subprocess"
+    },
+    {
+      "nombre": "Pruebas (TDD)",
+      "pasa": false,
+      "detalle": "2 pasan, 11 fallan"
+    },
+    {
+      "nombre": "Cobertura (líneas+ramas)",
+      "pasa": false,
+      "detalle": "92.2 % (mínimo 85 %)"
+    },
+    {
+      "nombre": "Ruff (estilo y errores)",
+      "pasa": true,
+      "detalle": "0 hallazgo(s)"
+    },
+    {
+      "nombre": "Bandit (seguridad)",
+      "pasa": false,
+      "detalle": "B404 (LOW), B602 (HIGH)"
+    },
+    {
+      "nombre": "Radon (complejidad)",
+      "pasa": true,
+      "detalle": "máximo B (CC=6, límite <= 10)"
+    },
+    {
+      "nombre": "Secretos en el código",
+      "pasa": true,
+      "detalle": "0 posible(s) secreto(s)"
+    },
+    {
+      "nombre": "Arquitectura (import-linter)",
+      "pasa": true,
+      "detalle": "FF-01 y FF-02 KEPT (2 kept, 0 broken)"
+    }
+  ]
+}

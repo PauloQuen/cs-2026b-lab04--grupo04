@@ -1,0 +1,5 @@
+integrante,tarea,descripcion_tarea,modo,minutos,iteraciones_ia,compuertas_primer_intento,defectos_revision,comprende_todo_codigo
+Paulo Quenta,T-A,Filtro de alertas de sobreriego y resumen por sector,con_ia,14,3,7/8,1,SI
+Paulo Quenta,T-B,Validador de ventanas de mantenimiento sin cruce de turnos,sin_ia,21,0,8/8,0,SI
+Kevin Callo,T-A,Filtro de alertas de sobreriego y resumen por sector,sin_ia,24,0,8/8,0,SI
+Kevin Callo,T-B,Validador de ventanas de mantenimiento sin cruce de turnos,con_ia,19,4,6/8,2,SI
